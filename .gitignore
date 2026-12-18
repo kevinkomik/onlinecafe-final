@@ -22,3 +22,7 @@ tmp/
 .idea/
 Thumbs.db
 desktop.ini
+
+# резервные копии окружения не храним в репозитории
+.env.orig-backup
+*.orig-backup

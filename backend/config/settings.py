@@ -154,6 +154,23 @@ CSRF_TRUSTED_ORIGINS = [
     "http://127.0.0.1:8000",
 ]
 
+
+def _env_origins(name):
+    """Список адресов через запятую из переменной окружения (пусто — ничего)."""
+    return [item.strip() for item in os.getenv(name, "").split(",") if item.strip()]
+
+
+# Docker/nginx: адреса другие (например, http://localhost — nginx на 80 порту),
+# поэтому списки можно расширить переменными окружения. Если они не заданы,
+# поведение остаётся прежним.
+for _origin in _env_origins("DJANGO_CORS_ALLOWED_ORIGINS"):
+    if _origin not in CORS_ALLOWED_ORIGINS:
+        CORS_ALLOWED_ORIGINS.append(_origin)
+
+for _origin in _env_origins("DJANGO_CSRF_TRUSTED_ORIGINS"):
+    if _origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(_origin)
+
 # --- Business constants ---------------------------------------------------
 DELIVERY_PRICE = os.getenv("DELIVERY_PRICE", "199.00")
 FREE_DELIVERY_FROM = os.getenv("FREE_DELIVERY_FROM", "")  # пусто = доставка всегда платная

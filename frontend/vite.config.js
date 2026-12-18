@@ -2,15 +2,27 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
+// Адрес Django для прокси. Локально это 127.0.0.1:8000, в Docker-сети — http://web:8000
+// (см. docker-compose.yml, переменная VITE_PROXY_TARGET).
+const apiTarget = process.env.VITE_PROXY_TARGET || 'http://127.0.0.1:8000'
+// В Docker dev-сервер должен слушать 0.0.0.0, иначе порт 5173 не виден с хоста.
+// Без переменной поведение прежнее — Vite слушает localhost.
+const devHost = process.env.VITE_DEV_HOST || undefined
+// Иногда горячая перезагрузка не видит правки в примонтированном томе (Windows) —
+// тогда помогает polling: VITE_USE_POLLING=1.
+const usePolling = process.env.VITE_USE_POLLING === '1'
+
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
+    host: devHost,
     port: 5173,
     strictPort: true,
+    watch: usePolling ? { usePolling: true, interval: 300 } : undefined,
     proxy: {
-      '/api': { target: 'http://127.0.0.1:8000', changeOrigin: true },
-      '/media': { target: 'http://127.0.0.1:8000', changeOrigin: true },
-      '/static': { target: 'http://127.0.0.1:8000', changeOrigin: true },
+      '/api': { target: apiTarget, changeOrigin: true },
+      '/media': { target: apiTarget, changeOrigin: true },
+      '/static': { target: apiTarget, changeOrigin: true },
     },
   },
   build: {

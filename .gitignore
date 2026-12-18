@@ -17,8 +17,16 @@ data/
 tools/
 tmp/
 
+# Локальные переопределения переменных для docker compose (секреты не коммитим)
+.env.docker
+.env.docker.prod
+
 # IDE / OS
 .vscode/
 .idea/
 Thumbs.db
 desktop.ini
+
+# резервные копии окружения не храним в репозитории
+.env.orig-backup
+*.orig-backup

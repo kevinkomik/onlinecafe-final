@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.sqlite3
+backend/staticfiles/
+backend/media/dishes/*.jpg
+!backend/media/dishes/CREDITS.md
+
+# Node
+node_modules/
+frontend/dist/
+.pnpm-store/
+
+# Окружение и данные
+.env
+data/
+tools/
+tmp/
+
+# IDE / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini

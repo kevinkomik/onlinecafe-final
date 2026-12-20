@@ -264,11 +264,19 @@ class Command(BaseCommand):
             dish.save(update_fields=["image", "updated_at"])
             return
         if content is None:
+            # файла на диске нет и содержимое не передали — привязывать нечего
+            if not os.path.exists(path):
+                return False
             with open(path, "rb") as fh:
                 content = fh.read()
         # имя может быть занято — Django добавит суффикс и вернёт реальное имя
         saved = dish.image.save(filename, ContentFile(content), save=True)
-        self.manifest.setdefault(dish.name, {})["file"] = os.path.basename(saved.name)
+        # хранилище может вернуть None (например, файл уже существует) —
+        # тогда имя берём у самого поля, а не у результата сохранения
+        actual = getattr(saved, "name", None) or (dish.image.name if dish.image else None)
+        if actual:
+            self.manifest.setdefault(dish.name, {})["file"] = os.path.basename(actual)
+        return True
 
     @staticmethod
     def _slug(name):

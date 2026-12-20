@@ -328,13 +328,21 @@ export default function MenuPage() {
       ? null
       : categories.find((category) => String(category.id) === String(categoryId))?.name
 
-  // «Блюдо дня» — лучшее по рейтингу блюдо из полного меню
+  // «Блюдо дня» — лучшее по рейтингу блюдо из полного меню.
+  // При равном рейтинге берём то, у которого больше отзывов: у блюда с пятью
+  // отзывами оценка надёжнее, чем у блюда с одним. Без этого правила ничья
+  // решалась произвольно — какое блюдо раньше пришло в ответе, то и попадало
+  // на витрину.
   const featured = useMemo(() => {
     const source = allDishes.length ? allDishes : dishes
     if (!source.length) return null
     const withImage = source.filter((dish) => dish?.image && dish.is_available !== false)
     const pool = withImage.length ? withImage : source
-    return [...pool].sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0))[0]
+    return [...pool].sort((a, b) => {
+      const byRating = (Number(b.rating) || 0) - (Number(a.rating) || 0)
+      if (byRating !== 0) return byRating
+      return (Number(b.reviews_count) || 0) - (Number(a.reviews_count) || 0)
+    })[0]
   }, [allDishes, dishes])
 
   return (

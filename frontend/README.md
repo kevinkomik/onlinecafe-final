@@ -32,6 +32,32 @@ pnpm dev      # http://localhost:5173, proxy /api, /media, /static -> 127.0.0.1:
 pnpm build    # dist/ (Django отдаёт dist/index.html и /assets)
 ```
 
+## Тесты
+
+Юнит- и интеграционные тесты — **Vitest + Testing Library** (окружение jsdom),
+HTTP подменяется через **MSW** (`src/test/msw/`). Тесты лежат рядом с кодом:
+`src/**/*.test.js(x)`.
+
+```powershell
+& $node $pnpm install    # один раз: vitest, @testing-library/*, jsdom, msw, @playwright/test
+& $node $pnpm test       # разовый прогон (vitest run)
+& $node $pnpm test:watch # режим наблюдения
+```
+
+Сквозные тесты — **Playwright** (`e2e/`, конфиг `playwright.config.js`). Они идут
+против **уже запущенного** сайта и сами его не поднимают:
+
+```powershell
+pnpm dev                                     # http://localhost:5173
+pnpm e2e                                     # тесты против http://localhost:5173
+$env:E2E_BASE_URL='http://localhost:5173'; pnpm e2e
+```
+
+Перед первым запуском E2E нужен браузер: `pnpm exec playwright install chromium`.
+Логин и пароль тестового покупателя — `client@cafe.ru / client12345` (те же, что
+показаны на странице входа); переопределяются переменными окружения
+`E2E_CLIENT_EMAIL` и `E2E_CLIENT_PASSWORD`.
+
 ## Дев-сервер и API
 
 `vite.config.js`: порт `5173`, прокси `/api`, `/media`, `/static` на

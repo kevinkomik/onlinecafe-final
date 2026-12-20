@@ -49,6 +49,55 @@ cd frontend
 pnpm build                      # dist/ подхватывается Django автоматически
 ```
 
+### Вариант 3 — в Docker (рекомендуется)
+
+Docker избавляет от установки PostgreSQL и Node на машину: поднимается всё
+необходимое, база — в контейнере со своим томом.
+
+**Режим разработки** (Django с автоперезагрузкой + Vite с hot reload):
+
+```powershell
+docker compose up -d --build
+docker compose exec web python manage.py migrate
+docker compose exec web python manage.py seed_demo
+```
+
+- витрина: http://localhost:5173
+- API и Django-админка: http://localhost:8000
+
+Порт базы — **5433**, чтобы не конфликтовать с локальным PostgreSQL.
+
+**Прод-подобный стенд** (gunicorn + nginx, `DEBUG=False`, статика через nginx):
+
+```powershell
+copy .env.docker.prod.example .env.docker.prod
+# при необходимости поправьте в нём пароли и DJANGO_SECRET_KEY
+
+docker compose -f docker-compose.prod.yml --env-file .env.docker.prod up -d --build
+docker compose -f docker-compose.prod.yml --env-file .env.docker.prod exec web python manage.py seed_demo
+```
+
+- сайт: **http://localhost** (порт 80)
+- наружу открыт только nginx; gunicorn и база доступны лишь внутри сети Docker
+
+Флаг `--env-file` обязателен: без него Docker Compose подставит переменные из `.env`,
+предназначенного для режима разработки, и стенд попробует подключиться к базе
+с чужими логином и паролем.
+
+Проверить, что всё живо:
+
+```powershell
+docker compose -f docker-compose.prod.yml --env-file .env.docker.prod ps
+curl.exe -s http://localhost/api/categories/
+```
+
+Остановить и убрать вместе с данными:
+
+```powershell
+docker compose down             # остановить
+docker compose down -v          # остановить и удалить базу
+```
+
 ### Тестовые аккаунты
 
 | Роль | Email | Пароль |
